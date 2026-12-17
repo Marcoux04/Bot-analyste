@@ -1,0 +1,22 @@
+name: Mise a jour des cours
+on:
+  schedule:
+    - cron: "37 22 * * 1-5"   # lun-ven, 22 h 37 UTC (apres la fermeture)
+  workflow_dispatch:          # bouton "Run workflow"
+permissions:
+  contents: write
+jobs:
+  cours:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance openpyxl pandas
+      - run: python maj_cours.py
+      - run: |
+          git config user.name "bot-cours"
+          git config user.email "bot-cours@users.noreply.github.com"
+          git add tableau_bots_bourse.xlsx
+          git diff --cached --quiet || (git commit -m "Mise a jour des cours" && git push)
